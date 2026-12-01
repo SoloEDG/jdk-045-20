@@ -4,6 +4,7 @@ import { LayoutControls, PaperCanvas } from '../features/layout'
 import { ExposureDesk } from '../features/exposure'
 import { DevelopedCanvas, RinseDesk } from '../features/rinse'
 import { CollectionShelf } from '../features/collection'
+import { RehearsalBench } from '../features/compensation'
 import { paperSize } from '../shared/paper'
 import { useDarkroom } from './useDarkroom'
 
@@ -39,7 +40,10 @@ export function App() {
                 : <PaperCanvas plate={room.plate} selected={room.selected} locked={room.locked} select={room.select} edit={room.edit}/>}
             </div>
           </div>
-          <div className="paper-caption"><span>{format.label} · {showing ? showing.plate.objects.length : room.plate.objects.length} 个物件</span><span>{showing ? '蓝晒纸样' : '接触印相版'}</span></div>
+          <div className="paper-caption">
+            <span>{format.label} · {showing ? showing.plate.objects.length : room.plate.objects.length} 个物件</span>
+            <span>{showing ? (showing.plan ? '补偿纸样 · 已排演' : '蓝晒纸样') : '接触印相版'}</span>
+          </div>
         </section>
         <aside className="bench-controls" aria-label="暗房控制">
           <ExposureDesk seconds={room.seconds} intensity={room.intensity} timer={room.exposure.timer} locked={room.locked}
@@ -59,8 +63,12 @@ export function App() {
             }} change={room.edit} reorder={room.reorder} remove={room.remove}/>
           </div>
         </aside>
+        <RehearsalBench api={room.rehearsal} sheet={room.base} paperLabel={showing ? `${format.label} · 排演中` : `${format.label} · 待排演`} locked={room.locked}
+          commit={() => room.commitRehearsal()} note={room.note}/>
         <CollectionShelf prints={room.collection.prints} compared={room.collection.compared} ready={room.rinse.progress === 1} locked={room.active}
-          error={room.collection.error} save={room.save} remove={room.collection.remove} compare={room.collection.compare} restore={room.restore}/>
+          error={room.collection.error} save={room.save} remove={room.collection.remove} compare={room.collection.compare}
+          restore={(recipe, plan) => room.restore(recipe, plan)}
+          link={(original, compensation) => room.collection.link(original, compensation)}/>
       </div>
     </main>
   </>

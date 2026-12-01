@@ -1,13 +1,14 @@
-import type { PlacedObject, PrintRecord } from '../../../shared/document'
-import { materialFor } from '../../materials'
+import type { ExposureRecipe, ExposurePlan, ExposureMark, PrintRecord, PrintVerification } from '../../../shared/document'
 
 const key = 'cyanotype-atelier-prints'
 export const printLimit = 12
 
-function validObject(item: PlacedObject) {
-  return item && typeof item.id === 'string' && Boolean(materialFor(item.material)) &&
-    [item.x, item.y, item.angle, item.scale, item.transmission].every(Number.isFinite) &&
-    item.scale > 0 && item.transmission >= 0 && item.transmission <= 1
+function validObject(item: unknown) {
+  const object = item as Record<string, unknown> | null
+  if (!object) return false
+  return typeof object.id === 'string' && typeof object.material === 'string' &&
+    [object.x, object.y, object.angle, object.scale, object.transmission].every(value => Number.isFinite(value)) &&
+    Number(object.scale) > 0 && Number(object.transmission) >= 0 && Number(object.transmission) <= 1
 }
 
 function validRecord(record: PrintRecord) {
@@ -22,9 +23,21 @@ function validRecord(record: PrintRecord) {
 export function loadPrints(): PrintRecord[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
-    return Array.isArray(saved) ? saved.filter(validRecord).slice(0, printLimit) : []
+    if (!Array.isArray(saved)) return []
+    return saved.filter(validRecord).map(normalize).slice(0, printLimit)
   } catch {
     return []
+  }
+}
+
+function normalize(record: PrintRecord): PrintRecord {
+  return {
+    ...record,
+    sheet: record.sheet ?? null,
+    plan: record.plan ?? null,
+    mark: record.mark ?? null,
+    verification: record.verification ?? null,
+    group: record.group ?? null,
   }
 }
 

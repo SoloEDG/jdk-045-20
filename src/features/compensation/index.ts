@@ -1,0 +1,6 @@
+export { RehearsalBench, useRehearsal } from './ui/RehearsalBench'
+export type { RehearsalApi } from './ui/RehearsalBench'
+export { cards, cardFor, defaultMark } from './model/cards'
+export { solve, rehearsePlan, simulate, blot } from './lib/solver'
+export { brightestPoint, darkestPoint } from './lib/readings'
+export { drawRehearsal } from './lib/preview'
